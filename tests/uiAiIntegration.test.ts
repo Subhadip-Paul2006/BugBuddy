@@ -30,6 +30,17 @@ describe('BugBuddy UI Prompt 11 — Stage 7 AI Integration & UI Verification Sui
     assert.ok(scan.detections.length >= 1);
   });
 
+  it('1a. Secret redactor sanitizes unquoted API keys in environment assignments', () => {
+    const syntheticKey = `sk-proj-${'a'.repeat(40)}`;
+    const rawCode = `OPENAI_API_KEY=${syntheticKey}`;
+    const scan = scanAndRedactSecrets(rawCode);
+
+    assert.strictEqual(scan.hasSecrets, true);
+    assert.ok(!scan.redactedCode.includes(syntheticKey));
+    assert.ok(scan.redactedCode.includes('OPENAI_API_KEY=[REDACTED_API_SECRET]'));
+    assert.ok(scan.detections.some((detection) => detection.type === 'generic_secret'));
+  });
+
   // 2. Confession Submission with Grounded Output
   it('2. searchKnowledge produces grounded diagnosis with root cause, fix, and citations', async () => {
     const submission: ConfessionSubmission = {

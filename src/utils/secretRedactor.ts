@@ -70,8 +70,9 @@ const REDACTION_RULES: RedactionRule[] = [
   {
     type: 'generic_secret',
     label: 'API Key / Secret Assignment',
-    pattern: /((?:api[_-]?key|api[_-]?secret|auth[_-]?token|client[_-]?secret|access[_-]?token)\s*[:=]\s*["'])(?!(?:\[REDACTED_))([^"'\r\n]{12,})(["'])/gi,
-    replacer: (_match, prefix, _secret, suffix) => `${prefix}[REDACTED_API_SECRET]${suffix}`,
+    pattern: /((?:api[_-]?key|api[_-]?secret|auth[_-]?token|client[_-]?secret|access[_-]?token)\s*[:=]\s*)(?:(["'])(?!(?:\[REDACTED_))([^"'\r\n]{12,})\2|([^\s"'`,;#]{12,}))/gi,
+    replacer: (_match, prefix, quote) =>
+      `${prefix}${quote || ''}[REDACTED_API_SECRET]${quote || ''}`,
   },
 
   // 6. Password & Database Credential Assignments (e.g. password = "...", db_pass = '...')
